@@ -3,10 +3,55 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:piste/data/candidature_repository.dart';
 import 'package:piste/main.dart';
 import 'package:piste/models/candidature.dart';
+import 'package:piste/models/seance_sportive.dart';
+import 'package:piste/state/seance_controller.dart';
+import 'package:piste/ui/accueil_page.dart';
 
 import 'fake_repository.dart';
 
 void main() {
+  testWidgets('affiche les séances et le tableau de bord sportif',
+      (tester) async {
+    final repository = FakeSeanceRepository();
+    final date = DateTime(2026, 3, 1, 18);
+    await repository.enregistrer(
+      SeanceSportive(
+        activite: Activite.course,
+        date: date,
+        dureeMinutes: 45,
+        calories: 420,
+        intensite: Intensite.moderee,
+        lieu: 'Parc',
+        notes: '',
+        dateCreation: date,
+        dateModification: date,
+      ),
+    );
+    final controller = SeanceController(repository);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AccueilPage(controller: controller),
+      ),
+    );
+    await controller.charger();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Course'), findsOneWidget);
+    expect(find.text('Parc • 45 min • 420 kcal'), findsOneWidget);
+
+    await tester.tap(find.text('Tableau de bord'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nombre de séances'), findsOneWidget);
+    expect(find.text('Durée totale'), findsOneWidget);
+    expect(find.text('Calories totales'), findsOneWidget);
+    expect(find.text('Activité la plus pratiquée'), findsOneWidget);
+    expect(find.text('45 min'), findsOneWidget);
+    expect(find.text('420 kcal'), findsOneWidget);
+
+    controller.dispose();
+  });
+
   testWidgets('affiche l’état vide et refuse un formulaire vide',
       (tester) async {
     final repository = FakeCandidatureRepository();

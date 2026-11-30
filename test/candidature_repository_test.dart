@@ -4,9 +4,58 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:piste/data/candidature_repository.dart';
 import 'package:piste/models/candidature.dart';
+import 'package:piste/models/seance_sportive.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  test('SeanceSportive convertit ses données SQLite', () {
+    final date = DateTime(2026, 2, 1, 18);
+    final seance = SeanceSportive(
+      id: 7,
+      activite: Activite.course,
+      date: date,
+      dureeMinutes: 45,
+      calories: 420,
+      intensite: Intensite.elevee,
+      lieu: 'Parc',
+      notes: 'Sortie longue',
+      dateCreation: date,
+      dateModification: date,
+    );
+
+    final row = <String, Object?>{
+      'id': 7,
+      ...seance.toDatabase(),
+    };
+    final restituee = SeanceSportive.fromDatabase(row);
+
+    expect(restituee.id, 7);
+    expect(restituee.activite, Activite.course);
+    expect(restituee.dureeMinutes, 45);
+    expect(restituee.calories, 420);
+    expect(restituee.intensite, Intensite.elevee);
+    expect(restituee.lieu, 'Parc');
+  });
+
+  test('SeanceSportive signale une activité SQLite inconnue', () {
+    final date = DateTime(2026, 2, 1).toIso8601String();
+    expect(
+      () => SeanceSportive.fromDatabase({
+        'id': 1,
+        'activite': 'surf',
+        'date': date,
+        'duree_minutes': 30,
+        'calories': 200,
+        'intensite': 'moderee',
+        'lieu': '',
+        'notes': '',
+        'date_creation': date,
+        'date_modification': date,
+      }),
+      throwsFormatException,
+    );
+  });
+
   late Directory dossierTemporaire;
   late SqliteCandidatureRepository repository;
 

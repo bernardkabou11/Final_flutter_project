@@ -1,111 +1,204 @@
-# Piste
+# SportTrack
 
-Application Flutter de suivi des candidatures, réalisée pour les TP 1 à 3 du
-cours Flutter 2026. Elle permet de centraliser les offres visées, leur statut
-et les prochaines relances, avec une sauvegarde locale sur l’appareil.
+SportTrack est une application Flutter de suivi sportif permettant
+d’enregistrer, consulter, modifier et supprimer des séances d’activité
+physique. Elle centralise la durée, les calories, l’intensité et le lieu des
+séances, puis présente un tableau de bord synthétique.
+
+## Présentation du projet
+
+L’application vise à offrir un espace simple pour suivre une pratique sportive
+locale. Chaque séance peut être créée avec son activité, sa date, sa durée,
+ses calories, son intensité, son lieu et ses notes personnelles.
+
+SportTrack est conçu comme une application mobile hors ligne : les données
+sont conservées sur l’appareil et ne nécessitent aucun compte utilisateur ni
+serveur.
+
+## Contexte académique
+
+Ce projet est réalisé dans un contexte pédagogique autour du développement
+d’applications mobiles avec Flutter. Il reprend une architecture progressive
+démontrée par Piste afin de mettre en pratique :
+
+- la séparation des responsabilités ;
+- la gestion d’état avec `ChangeNotifier` ;
+- le Repository Pattern ;
+- le stockage local avec SQLite ;
+- les tests unitaires et widgets ;
+- les états de chargement, de succès, vide et d’erreur.
 
 ## Fonctionnalités
 
-- Créer, consulter, modifier et supprimer une candidature.
-- Renseigner l’entreprise, le poste, le statut, l’URL de l’offre, des notes et
-  une date de relance facultative.
-- Rechercher par entreprise ou par poste et filtrer par statut.
-- Consulter un bilan avec le nombre total de candidatures, les relances à venir
-  et le détail des candidatures par statut.
-- Enregistrer les candidatures localement avec SQLite en mode normal.
-- Afficher les états de chargement, de liste vide et d’erreur.
+- Créer une séance sportive.
+- Consulter le détail d’une séance.
+- Modifier une séance existante.
+- Supprimer une séance avec confirmation.
+- Rechercher une séance par activité ou lieu.
+- Filtrer les séances par activité.
+- Consulter les informations suivantes :
+  - nombre total de séances ;
+  - durée totale ;
+  - calories totales ;
+  - activité la plus pratiquée.
+- Conserver les données localement avec SQLite.
+- Utiliser un repository mémoire pour les tests ou les modes pédagogiques.
+- Afficher les états `loading`, `success`, `empty` et `error`.
 
-Les statuts disponibles sont : Brouillon, Envoyée, Entretien, Acceptée et
-Refusée.
+Les activités disponibles sont : Course, Marche, Cyclisme, Natation,
+Musculation, Yoga, Football, Basketball, Boxe et Autre.
 
-## Prérequis
+Les niveaux d’intensité disponibles sont : Faible, Modérée et Élevée.
 
-- Flutter installé et disponible dans le `PATH` (`flutter --version`).
-- Dart **3.3 ou supérieur**, conformément à la contrainte du projet.
-- Pour créer et lancer l’application native : les outils de la plateforme
-  ciblée (par exemple Android Studio et le SDK Android). La compilation iOS
-  nécessite macOS et Xcode.
+## Architecture
 
-Le dépôt contient le code Dart et les tests, mais pas les dossiers natifs
-Android ou iOS. Ils sont générés à la première installation.
+SportTrack utilise une architecture en couches :
 
-## Installation et lancement
+- **Modèle** : représente une séance sportive et assure la conversion SQLite.
+- **Repository** : expose les opérations CRUD et abstrait le stockage.
+- **Controller** : gère l’état applicatif, la recherche, les filtres et les
+  statistiques.
+- **UI** : présente la liste, le formulaire, le détail et le tableau de bord.
 
-Depuis le dossier du projet — celui qui contient `pubspec.yaml` — générez les
-plateformes natives, récupérez les dépendances et lancez l’application :
+Le lancement peut utiliser un repository mémoire ou SQLite. Les écrans
+dépendent du controller et non directement de l’implémentation du stockage.
+
+## Technologies utilisées
+
+- Flutter
+- Dart
+- Material 3
+- ChangeNotifier
+- Repository Pattern
+- SQLite avec `sqflite`
+- `sqflite_common_ffi` pour les tests
+- `flutter_test`
+
+## Installation
+
+### Prérequis
+
+- Flutter installé et disponible dans le `PATH`
+- Dart compatible avec le SDK déclaré dans `pubspec.yaml`
+- Android Studio ou les outils de la plateforme cible
+
+Depuis le dossier contenant `pubspec.yaml` :
 
 ```shell
-flutter create --platforms=android,ios --project-name piste .
 flutter pub get
+```
+
+Pour générer une plateforme native si nécessaire :
+
+```shell
+flutter create --platforms=android --project-name sport_track .
+```
+
+## Lancement
+
+### Mode SQLite par défaut
+
+```shell
 flutter run
 ```
 
-La commande `flutter create` peut être relancée si vous souhaitez générer
-uniquement une plateforme, par exemple `--platforms=android`.
+Les données sont enregistrées dans `sport_track.db`, dans la base locale de
+l’application.
 
-Le mode par défaut utilise SQLite via `sqflite`. Les données sont conservées
-dans la base locale `piste.db` de l’application et ne sont pas synchronisées
-avec un serveur.
-
-## Modes pédagogiques
-
-Les modes se sélectionnent avec des options de compilation `--dart-define`.
-Lancez une seule commande à la fois ; si les deux options sont définies,
-`DEMO_TP1` est prioritaire.
-
-### TP1 — démonstration statique
-
-```shell
-flutter run --dart-define=DEMO_TP1=true
-```
-
-Affiche deux candidatures d’exemple intégrées au code. Le mode est en lecture
-seule : l’ouverture des détails et l’ajout sont désactivés.
-
-### TP2 — gestion en mémoire
+### Mode mémoire
 
 ```shell
 flutter run --dart-define=USE_MEMORY_REPOSITORY=true
 ```
 
-Permet de gérer des candidatures sans SQLite. Les données sont conservées
-uniquement pendant l’exécution et disparaissent à la fermeture de l’application.
+Les données restent disponibles uniquement pendant l’exécution de
+l’application.
 
-### TP3 — stockage SQLite
+### Mode démonstration
 
 ```shell
-flutter run
+flutter run --dart-define=DEMO_TP1=true
 ```
 
-C’est le mode par défaut. Les candidatures sont conservées dans la base locale
-de l’application.
+Ce mode charge deux séances d’exemple.
+
+## Tests
+
+Analyser le code :
+
+```shell
+flutter analyze
+```
+
+Exécuter tous les tests :
+
+```shell
+flutter test
+```
+
+Exécuter les tests de la couche controller :
+
+```shell
+flutter test test/seance_controller_test.dart
+```
+
+Exécuter les tests repository :
+
+```shell
+flutter test test/seance_repository_test.dart
+```
+
+Les tests couvrent notamment le chargement, les états, les opérations CRUD,
+la recherche, les filtres, les statistiques, les dépôts mémoire et SQLite.
 
 ## Structure du projet
 
 ```text
 lib/
-  main.dart                         Initialisation, thème et sélection du mode
-  models/candidature.dart           Modèle, statuts et conversion SQLite
-  data/candidature_repository.dart  Contrat et dépôts mémoire/SQLite
-  state/candidature_controller.dart Chargement, recherche, filtres et bilan
+  main.dart
+  models/
+    seance_sportive.dart
+  data/
+    seance_repository.dart
+  state/
+    seance_controller.dart
   ui/
-    accueil_page.dart               Liste, recherche, filtres et bilan
-    candidature_detail_page.dart    Détail et suppression
-    candidature_form_page.dart      Création et modification
+    accueil_page.dart
+    seance_detail_page.dart
+    seance_form_page.dart
 test/
-  accueil_page_test.dart            Tests de l’interface
-  candidature_controller_test.dart   Tests du contrôleur
-  candidature_repository_test.dart   Tests des dépôts mémoire et SQLite
-  fake_repository.dart               Dépôt factice pour les tests
+  accueil_page_test.dart
+  seance_controller_test.dart
+  seance_repository_test.dart
+  fake_repository.dart
 ```
 
-## Vérification
+Les anciens fichiers Piste peuvent rester présents temporairement pour
+conserver la compatibilité avec les tests ou les étapes précédentes.
 
-```shell
-flutter analyze
-flutter test
-```
+## Captures d'écran
 
-Les tests couvrent les principaux parcours de l’interface et du contrôleur,
-ainsi que les opérations de création, lecture, modification et suppression des
-dépôts. Les tests SQLite utilisent `sqflite_common_ffi`.
+> Section réservée aux captures d’écran finales de l’application.
+
+- Écran principal avec la liste des séances
+- Formulaire de création
+- Formulaire de modification
+- Détail d’une séance
+- Tableau de bord statistique
+- États vide et d’erreur
+
+## Perspectives d'évolution
+
+Les évolutions futures possibles, hors périmètre de la version actuelle,
+pourraient inclure :
+
+- objectifs sportifs ;
+- calendrier des séances ;
+- graphiques ;
+- notifications ;
+- thèmes clair et sombre ;
+- export de données ;
+- import de données ;
+- synchronisation cloud ;
+- suivi GPS ;
+- badges et gamification.

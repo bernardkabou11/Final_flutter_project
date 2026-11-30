@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'data/candidature_repository.dart';
-import 'models/candidature.dart';
+import 'data/seance_repository.dart';
+import 'models/seance_sportive.dart';
 import 'state/candidature_controller.dart';
+import 'state/seance_controller.dart';
 import 'ui/accueil_page.dart';
 
 const modeDemonstrationTp1 = bool.fromEnvironment(
@@ -17,40 +19,96 @@ const utiliserRepositoryMemoire = bool.fromEnvironment(
 );
 
 void main() {
-  final CandidatureRepository repository;
+  final SeanceRepository repository;
   if (modeDemonstrationTp1) {
-    repository = MemoryCandidatureRepository(
-      initiales: _candidaturesDemoTp1,
+    repository = MemorySeanceRepository(
+      initiales: _seancesDemoTp1,
     );
   } else if (utiliserRepositoryMemoire) {
-    repository = MemoryCandidatureRepository();
+    repository = MemorySeanceRepository();
   } else {
-    repository = SqliteCandidatureRepository();
+    repository = SqliteSeanceRepository();
   }
-  runApp(PisteApp(
+  runApp(SportTrackApp(
     repository: repository,
     modeDemonstrationTp1: modeDemonstrationTp1,
   ));
 }
 
-final List<Candidature> _candidaturesDemoTp1 = List.unmodifiable([
-  Candidature(
+final List<SeanceSportive> _seancesDemoTp1 = List.unmodifiable([
+  SeanceSportive(
     id: 1,
-    entreprise: 'Nexora',
-    poste: 'Développeur Flutter',
-    statut: Statut.envoyee,
+    activite: Activite.course,
+    date: DateTime(2026, 1, 12),
+    dureeMinutes: 45,
+    calories: 420,
+    intensite: Intensite.moderee,
+    lieu: 'Parc',
+    notes: '',
     dateCreation: DateTime(2026, 1, 12),
     dateModification: DateTime(2026, 1, 12),
   ),
-  Candidature(
+  SeanceSportive(
     id: 2,
-    entreprise: 'Asteria',
-    poste: 'Développeur mobile junior',
-    statut: Statut.entretien,
+    activite: Activite.natation,
+    date: DateTime(2026, 1, 18),
+    dureeMinutes: 60,
+    calories: 500,
+    intensite: Intensite.elevee,
+    lieu: 'Piscine',
+    notes: '',
     dateCreation: DateTime(2026, 1, 18),
     dateModification: DateTime(2026, 1, 18),
   ),
 ]);
+
+class SportTrackApp extends StatefulWidget {
+  const SportTrackApp({
+    required this.repository,
+    this.modeDemonstrationTp1 = false,
+    super.key,
+  });
+
+  final SeanceRepository repository;
+  final bool modeDemonstrationTp1;
+
+  @override
+  State<SportTrackApp> createState() => _SportTrackAppState();
+}
+
+class _SportTrackAppState extends State<SportTrackApp> {
+  late final SeanceController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = SeanceController(widget.repository);
+    unawaited(_controller.charger());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    unawaited(widget.repository.fermer());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'SportTrack',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF315C54)),
+      ),
+      home: AccueilPage(
+        controller: _controller,
+        modeDemonstrationTp1: widget.modeDemonstrationTp1,
+      ),
+    );
+  }
+}
 
 class PisteApp extends StatefulWidget {
   const PisteApp({
